@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Quiz Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="glass-container">
+    <header>
+      <div class="logo-area">
+        <div class="logo-glow"></div>
+        <img src="icon.png" alt="AI Quiz Solver Logo" class="logo-img">
+        <h1>Quiz <span class="gradient-text">Solver AI</span></h1>
+      </div>
+      <p class="subtitle">Scan & Solve quizzes instantly with Gemini</p>
+    </header>
+
+    <main>
+      <!-- AI Provider Section -->
+      <section class="card provider-card">
+        <div class="card-header">
+          <span class="icon">🤖</span>
+          <h2>AI Provider</h2>
+        </div>
+        <div class="input-group">
+          <select id="aiProvider" style="width: 100%; padding: 10px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-family: var(--font-sans); outline: none; font-size: 12px; cursor: pointer;">
+            <option value="gemini">Gemini AI (Cloud)</option>
+            <option value="lmstudio">LM Studio (Local AI - Free)</option>
+            <option value="ollama">Ollama (Local AI - Free)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Gemini API Key Section -->
+      <section id="geminiSection" class="card settings-card">
+        <div class="card-header">
+          <span class="icon">🔑</span>
+          <h2>Gemini API Key</h2>
+        </div>
+        <div class="input-group">
+          <div class="password-wrapper">
+            <input type="password" id="apiKey" placeholder="Enter your Gemini API key..." autocomplete="off">
+            <button id="toggleVisibility" type="button" class="btn-icon" title="Toggle Visibility">👁️</button>
+          </div>
+          <p class="help-text">Get a free key from <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a></p>
+        </div>
+      </section>
+
+      <!-- LM Studio Section -->
+      <section id="lmstudioSection" class="card settings-card hidden">
+        <div class="card-header">
+          <span class="icon">🖥️</span>
+          <h2>LM Studio Configuration</h2>
+        </div>
+        <div class="input-group" style="display: flex; flex-direction: column; gap: 8px;">
+          <div>
+            <label class="setting-label" style="font-size: 10px; margin-bottom: 4px; display: block; color: var(--text-secondary);">LM Studio Server URL</label>
+            <input type="text" id="lmstudioUrl" placeholder="http://localhost:1234" value="http://localhost:1234">
+          </div>
+          <div>
+            <label class="setting-label" style="font-size: 10px; margin-bottom: 4px; display: block; color: var(--text-secondary);">Model Name</label>
+            <input type="text" id="lmstudioModel" placeholder="qwen-3-8b-instruct" value="qwen-3-8b-instruct">
+          </div>
+          <p class="help-text">Start Local Server in LM Studio. Leave Model Name empty or match the loaded model.</p>
+        </div>
+      </section>
+
+      <!-- Ollama Section -->
+      <section id="ollamaSection" class="card settings-card hidden">
+        <div class="card-header">
+          <span class="icon">💻</span>
+          <h2>Ollama Configuration</h2>
+        </div>
+        <div class="input-group" style="display: flex; flex-direction: column; gap: 8px;">
+          <div>
+            <label class="setting-label" style="font-size: 10px; margin-bottom: 4px; display: block; color: var(--text-secondary);">Ollama Server URL</label>
+            <input type="text" id="ollamaUrl" placeholder="http://localhost:11434" value="http://localhost:11434">
+          </div>
+          <div>
+            <label class="setting-label" style="font-size: 10px; margin-bottom: 4px; display: block; color: var(--text-secondary);">Model Name</label>
+            <input type="text" id="ollamaModel" placeholder="llama3" value="llama3">
+          </div>
+          <p class="help-text">Pull a model first e.g. <code>ollama run llama3</code> or <code>mistral</code></p>
+        </div>
+      </section>
+
+      <!-- Preferences Section -->
+      <section class="card pref-card">
+        <div class="card-header">
+          <span class="icon">⚙️</span>
+          <h2>Preferences</h2>
+        </div>
+        
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">Auto-click Correct Answer</span>
+            <span class="setting-desc">Automatically click the answer option when solved</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoClick">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">Highlight Answer</span>
+            <span class="setting-desc">Highlight correct choice with a glowing effect</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="highlightAnswer" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">Show Explanation Card</span>
+            <span class="setting-desc">Display AI reasoning in a floating card</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showExplanation" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-label">Auto-Solve & Auto-Next Loop</span>
+            <span class="setting-desc">Solve, click, and click Next page automatically until finished</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoSolveQuiz">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Action Status -->
+      <div id="statusMessage" class="status-msg hidden">Settings saved!</div>
+
+      <button id="saveBtn" class="btn btn-primary">
+        <span>Save Configuration</span>
+        <div class="btn-glow"></div>
+      </button>
+    </main>
+
+    <footer>
+      <p>Click <span class="highlight-pill">Solve</span> floating button on any quiz page to run</p>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

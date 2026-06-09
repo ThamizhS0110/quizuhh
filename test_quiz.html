@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Quiz Solver - Integration Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090e;
+      --card-bg: #11111d;
+      --accent: #a855f7;
+      --accent-glow: rgba(168, 85, 247, 0.4);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 650px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .sandbox-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .sandbox-card h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .instruction-steps {
+      margin-left: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .code-block {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #3b82f6;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .quiz-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-item {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 24px;
+    }
+
+    .quiz-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .question-title {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .option-item:hover {
+      border-color: rgba(168, 85, 247, 0.3);
+      background: rgba(168, 85, 247, 0.03);
+    }
+
+    .option-item input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--text-muted);
+      border-radius: 50%;
+      outline: none;
+      transition: all 0.2s;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .option-item input[type="radio"]:checked {
+      border-color: var(--accent);
+    }
+
+    .option-item input[type="radio"]:checked::before {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .option-label {
+      font-size: 14.5px;
+      cursor: pointer;
+      flex-grow: 1;
+    }
+
+    .feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .feedback.correct {
+      background-color: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--success);
+      display: block;
+    }
+
+    .feedback.incorrect {
+      background-color: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 4px;
+      font-weight: 500;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      width: fit-content;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Quiz Solver Sandbox</h1>
+      <p class="subtitle">Use this page to test the Chrome Extension's capabilities.</p>
+    </header>
+
+    <section class="sandbox-card">
+      <h2>How to Test</h2>
+      <ul class="instruction-steps">
+        <li>1. Load this extension in Developer mode (open <span class="code-block">chrome://extensions</span>, toggle "Developer mode", click "Load unpacked", select the <span class="code-block">d:\quizzzzuh</span> folder).</li>
+        <li>2. Set your Gemini API Key in the extension popup.</li>
+        <li>3. Refresh this page, click the floating purple 🤖 button, and select <strong>⚡ Auto Scan & Solve</strong> or <strong>🔍 Select Specific Question</strong>.</li>
+      </ul>
+    </section>
+
+    <main class="quiz-container">
+      <!-- Question 1: Standard Multiple Choice -->
+      <div class="quiz-item" id="q1">
+        <span class="badge">Standard HTML Form</span>
+        <div class="question-title">Which programming language is known for its versatility and is commonly used for AI, machine learning, and data analysis?</div>
+        
+        <div class="options-list">
+          <label class="option-item">
+            <input type="radio" name="lang-quiz" value="0" onclick="checkAnswer('q1', 0, 1)">
+            <span class="option-label">JavaScript</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="lang-quiz" value="1" onclick="checkAnswer('q1', 1, 1)">
+            <span class="option-label">Python</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="lang-quiz" value="2" onclick="checkAnswer('q1', 2, 1)">
+            <span class="option-label">C++</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="lang-quiz" value="3" onclick="checkAnswer('q1', 3, 1)">
+            <span class="option-label">COBOL</span>
+          </label>
+        </div>
+        <div class="feedback" id="feedback-q1"></div>
+      </div>
+
+      <!-- Question 2: Custom List / Div structure -->
+      <div class="quiz-item" id="q2">
+        <span class="badge">Custom Div Structure</span>
+        <div class="question-title">What is the capital city of Australia?</div>
+        
+        <div class="options-list">
+          <div class="option-item" onclick="checkAnswer('q2', 0, 2)">
+            <input type="radio" name="city-quiz" value="0" id="city-opt-0">
+            <label class="option-label" for="city-opt-0">Sydney</label>
+          </div>
+          <div class="option-item" onclick="checkAnswer('q2', 1, 2)">
+            <input type="radio" name="city-quiz" value="1" id="city-opt-1">
+            <label class="option-label" for="city-opt-1">Melbourne</label>
+          </div>
+          <div class="option-item" onclick="checkAnswer('q2', 2, 2)">
+            <input type="radio" name="city-quiz" value="2" id="city-opt-2">
+            <label class="option-label" for="city-opt-2">Canberra</label>
+          </div>
+          <div class="option-item" onclick="checkAnswer('q2', 3, 2)">
+            <input type="radio" name="city-quiz" value="3" id="city-opt-3">
+            <label class="option-label" for="city-opt-3">Brisbane</label>
+          </div>
+        </div>
+        <div class="feedback" id="feedback-q2"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function checkAnswer(questionId, selectedIdx, correctIdx) {
+      const feedbackEl = document.getElementById(`feedback-${questionId}`);
+      if (selectedIdx === correctIdx) {
+        feedbackEl.className = "feedback correct";
+        feedbackEl.innerHTML = "✨ Correct! Well done.";
+      } else {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.innerHTML = "❌ Incorrect. Try again!";
+      }
+    }
+  </script>
+</body>
+</html>
